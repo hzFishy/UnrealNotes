@@ -1,31 +1,48 @@
 For dataflow see [[Dataflow Graph]].
 
-# Dump of Geometry Collection internal types
+# Source
 
-## `FGeometryCollectionPhysicsProxy`
-Class to manage sharing data between the game thread and the simulation thread.
+## Core
 
-## `FGeometryCollection`
+### `UGeometryCollectionComponent`
+
+
+### `FGeometryCollection`
 Derived from `FTransformCollection`, derived from `FManagedArrayCollection`.
 Hold in a `UGeometryCollection` which is the **Rest Collection** in the GCC.
+The rest collection is the "static" version of geometry collection.
 
-## `FGeometryDynamicCollection`
+### `FGeometryDynamicCollection`
+This is the actual dynamic collection that is updated with the physics simulation.
+
 Managed arrays for simulation data used by the GeometryCollectionProxy
 Stores per instance data for simulation level information.
 Derived from `FTransformDynamicCollection`, derived from `FManagedArrayCollection`.
 The proxy generates it in `FGeometryCollectionPhysicsProxy::InitializeDynamicCollection`.
 The GCC holds the passed `FGeometryDynamicCollection`.
 
-## `FGeometryCollectionEmbeddedExemplar`
+### `FGeometryCollectionEmbeddedExemplar`
 Hard to understand what exactly this is, used to build embedded ISMs in `UGeometryCollectionComponent::InitializeEmbeddedGeometry`.
 
-## `UGeometryCollection`
+### `UGeometryCollection`
 UObject wrapper for the `FGeometryCollection`.
 
-# Geometry Collection Component
+## Rendering
+
+### `FGeometryCollectionSceneProxy`
+The FGeometryCollectionSceneProxy manages the interaction between the GeometryCollectionComponent on the game thread and the vertex buffers on the render thread.
+
+### `FNaniteGeometryCollectionSceneProxy`
+Render scene proxy if nanite is enabled for the GCC.
+
+## Physics
+
+### `FGeometryCollectionPhysicsProxy`
+Class to manage sharing data between the game thread and the simulation thread (which may not be different than the game thread) for a \c FGeometryDynamicCollection.
+
+# Geometry Collection Component Deep Dive
 
 ## About the physics
-Also check above category.
 All particles (also called physic objects) exists once the physic state is created.
 The proxy type is `FGeometryCollectionPhysicsProxy`.
 The event dispatcher is `UChaosGameplayEventDispatcher`.
@@ -45,7 +62,7 @@ If you want to access those attributes, you need to use the "Attribute" methods 
 
 `FGeometryDynamicCollection` also has its own declared static attributes name.
 
-## Collision
+## Collisions
 See `CollisionProfilePerParticle` and `CollisionProfilePerLevel`.
 See `UGeometryCollectionComponent::LoadCollisionProfiles`.
 
@@ -60,11 +77,14 @@ For fields see [[Chaos Fields]]
 Commands sent to `UGeometryCollectionComponent::DispatchFieldCommand` will end up in `FGeometryCollectionPhysicsProxy::BufferFieldCommand_Internal` inside a `FFieldData`.
 Which is iterated inside `FGeometryCollectionPhysicsProxy::FieldParameterUpdateCallback`.
 For example calling AddImpulse will result in `FieldVectorParameterUpdate` being eventually called.
+## Cache
+See [[Geometry Collection Cache]].
 
 ## Anchor
 See `SetAnchoredXXXX` functions.
 
-## Change collision profile on broken parts/per particle
+## Miscs
+### Change collision profile on broken parts/per particle
 Use `SetPerParticleCollisionProfileName`. This will update `CollisionProfilePerParticle` which is read in `UGeometryCollectionComponent::LoadCollisionProfiles`.
 
 Basic setup
@@ -83,7 +103,7 @@ void ABPGDestructibleBase::OnChaosBreakEvent(const FChaosBreakEvent& BreakEvent)
 }
 ```
 
-## Get particle bounds
+### Get particle bounds
 Do `const FBox Box = PhysicsObjectInterface.GetBounds({PhysicsObject});` (there is also a `GetWorldBounds` version)
 
 **Example of code to run on tick to draw particle bounds with their volume**
@@ -110,7 +130,8 @@ for (auto& PhysicsObject : PhysicsObjects)
 }
 ```
 
-## From hit get particle
+### From hit get particle
+
 ```c++
 // not fully tested, WIP code
 
@@ -127,9 +148,6 @@ auto LinearVel = RigidParticle->GetV();
 auto AngularVel = RigidParticle->GetW();
 ```
 
-## Cache
-See `ACacheManager` and `AChaosCachePlayer`.
-Playback is done with a `FComponentCacheAdapter`, see derived class such as `FGeometryCollectionCacheAdapter`.
 
 # Optimizing
 
