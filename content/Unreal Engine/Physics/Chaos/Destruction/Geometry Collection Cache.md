@@ -138,7 +138,7 @@ Side note: if the `ObjectState` of a particle is not set to `EObjectStateType::K
 ## C++ code to spawn a Cache Player
 
 ```c++
-AChaosCachePlayer* UQWGeoUtilityLibrary::SpawnCachePlayerFromCacheCollection(UObject* ContextWorldObject, FTransform Transform, UChaosCacheCollection* CacheCollection)
+AChaosCachePlayer* UGeoUtilityLibrary::SpawnCachePlayerFromCacheCollection(UObject* ContextWorldObject, FTransform Transform, UChaosCacheCollection* CacheCollection)
 {
 	UWorld* World = ContextWorldObject->GetWorld();
 	
