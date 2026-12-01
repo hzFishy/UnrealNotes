@@ -129,3 +129,76 @@ On the physics thread `FPBDRigidsSolver::PrepareAdvanceBy` will trigger `AChaosC
 This will call `UChaosCache::Evaluate` and trigger the allowed events and collision events, as well as settings the properties to the physics particles `FPBDRigidClusteredParticleHandle` (`SetP`, `SetQ`, ...). It also handles clusters.
 
 The transform data is either gathered using the num transforms from `FCacheEvaluationContext InContext` input struct or using the number of `ParticleTracks` which gets the transform with `UChaosCache::EvaluateSingle` -> `UChaosCache::EvaluateTransform`. -> `FParticleTransformTrack::Evaluate`.
+
+Side note: if the `ObjectState` of a particle is not set to `EObjectStateType::Kinematic` the cache wont be applied, this allow mixing cache and real physics simulation.
+
+
+# Examples
+
+## C++ code to spawn a Cache Player
+
+```c++
+AChaosCachePlayer* UQWGeoUtilityLibrary::SpawnCachePlayerFromCacheCollection(UObject* ContextWorldObject, FTransform Transform, UChaosCacheCollection* CacheCollection)
+{
+	UWorld* World = ContextWorldObject->GetWorld();
+	
+	FActorSpawnParameters SpawnInfo;
+	SpawnInfo.bNoFail = true;
+	SpawnInfo.bDeferConstruction = true;
+	
+	AChaosCachePlayer* CachePlayerActor = World->SpawnActor<AChaosCachePlayer>(AChaosCachePlayer::StaticClass(), Transform, SpawnInfo);
+	CachePlayerActor->CacheCollection = CacheCollection;
+	
+	CachePlayerActor->ClearObservedComponents();
+	
+	int32 CacheIndex = -1;
+	for (UChaosCache* Cache : CacheCollection->GetCaches())
+	{
+		CacheIndex++;
+		
+		if (!Cache)
+		{
+			continue;
+		}
+		
+		const FCacheSpawnableTemplate& Template = Cache->GetSpawnableTemplate();
+		if (Template.DuplicatedTemplate)
+		{
+			check(Template.DuplicatedTemplate->GetClass()->IsChildOf(UPrimitiveComponent::StaticClass()));
+
+			FObjectDuplicationParameters Parameters(Template.DuplicatedTemplate, CachePlayerActor);
+			Parameters.FlagMask &= ~RF_Transient;
+			Parameters.FlagMask &= ~RF_DefaultSubObject;
+			Parameters.FlagMask &= ~RF_Transactional;
+			
+			UGeometryCollectionComponent* NewComponent = CastChecked<UGeometryCollectionComponent>(StaticDuplicateObjectEx(Parameters));
+			NewComponent->SetupAttachment(CachePlayerActor->GetRootComponent());
+			NewComponent->SetRelativeTransform(Template.ComponentTransform);
+			
+			NewComponent->CastShadow = false;
+			NewComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			NewComponent->ObjectType = EObjectStateTypeEnum::Chaos_Object_Kinematic;
+			NewComponent->bNotifyBreaks = false;
+			
+			CachePlayerActor->AddInstanceComponent(NewComponent);
+			NewComponent->RegisterComponent();
+			
+			NewComponent->BodyInstance.bSimulatePhysics = false;
+			
+			CachePlayerActor->FindOrAddObservedComponent(NewComponent, Cache->GetFName(), false);
+			FObservedComponent& Observed = CachePlayerActor->GetObservedComponents()[CacheIndex];
+			Observed.SoftComponentRef.OtherActor = CachePlayerActor;
+			Observed.SoftComponentRef.OverrideComponent = NewComponent;
+		}
+	}
+	
+	CachePlayerActor->StartMode = EStartMode::Triggered;
+	CachePlayerActor->CacheMode = ECacheMode::Play;
+	CachePlayerActor->SetStartTime(0.f);
+	
+	CachePlayerActor->FinishSpawning(Transform, true);
+	
+	return CachePlayerActor;
+}
+
+```
