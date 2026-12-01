@@ -79,7 +79,10 @@ For each Primitive Component your actors holds it will check if any `FComponentC
 
 It will then ask you to set a `UChaosCacheCollection` asset.
 
-## Recording
+> [!Info] About `bNotifyBreaks`
+> In editor `AChaosCacheManager::SetObservedComponentProperties` will enable notify breaks with `UGeometryCollectionComponent::SetNotifyBreaks` if we are recording, and restore its default value (when `AChaosCacheManager::AddNewObservedComponent` was called) when in playback mode. 
+
+### Recording
 
 By default if there is a Cache Manager in a world with at least 1 observed component `AChaosCacheManager::BeginEvaluate` will be called.
 
@@ -109,8 +112,7 @@ This means that the simulation + recording flow is `Physics solver runs -> Frame
 Once the PIE/SIE session ends, `AChaosCacheManager::EndPlay` will call `AChaosCacheManager::EndEvaluate` which calls `UChaosCache::EndRecord` for each `OpenRecordCaches`. Post record optional compression happens there to.
 
 
-
-## Playback
+### Playback
 
 Like for the recording path, ``AChaosCacheManager::BeginEvaluate`` will called which calls `UChaosCache::BeginPlayback` and `FComponentCacheAdapter::InitializeForPlayback`.
 
