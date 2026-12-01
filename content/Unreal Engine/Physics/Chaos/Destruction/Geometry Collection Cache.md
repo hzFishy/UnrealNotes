@@ -91,7 +91,7 @@ Then `UChaosCache::BeginRecord` is called as well as `FComponentCacheAdapter::In
 
 ---
 
-On the physics thread `FPBDRigidsSolver::BufferPhysicsResults` will trigger `AChaosCacheManager::HandlePostSolve` at each solver step. This will call `FComponentCacheAdapter::Record_PostSolve` on each observed component if allowed.  The function writes out recorded frame data to a `FPendingFrameWrite`.
+On the physics thread `FPBDRigidsSolver::BufferPhysicsResults` will trigger `AChaosCacheManager::HandlePostSolve` at each solver step. This will call `FComponentCacheAdapter::Record_PostSolve` on each triggered observed component if allowed.  The function writes out recorded frame data to a `FPendingFrameWrite`.
 
 A bunch of stuff happens in there, transforms of particles and clusters are cached as needed and events are triggered if relevant.
 The `FGeometryDynamicCollection` stored as `PhysicsThreadCollection` on the physics proxy (`FGeometryCollectionPhysicsProxy`) is used to gather transforms.
@@ -122,7 +122,7 @@ The latter will:
 
 --- 
 
-On the physics thread `FPBDRigidsSolver::PrepareAdvanceBy` will trigger `AChaosCacheManager::HandlePreSolve` at each solver step. This will call `FComponentCacheAdapter::Playback_PreSolve` for each observed component.
+On the physics thread `FPBDRigidsSolver::PrepareAdvanceBy` will trigger `AChaosCacheManager::HandlePreSolve` at each solver step. This will call `FComponentCacheAdapter::Playback_PreSolve` for each triggered observed component.
 
 This will call `UChaosCache::Evaluate` and trigger the allowed events and collision events, as well as settings the properties to the physics particles `FPBDRigidClusteredParticleHandle` (`SetP`, `SetQ`, ...). It also handles clusters.
 
