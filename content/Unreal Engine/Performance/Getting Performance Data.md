@@ -1,5 +1,6 @@
 
 # Resources
+- [[_Resources (Performance)]]
 - [zomg's page](https://zomgmoz.tv/unreal/Unreal-Insights)
 - [Docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine)
 - [Adding Counters & Traces to Unreal Insights & Stats System](https://tomlooman.com/unreal-engine-profiling-stat-commands/)
