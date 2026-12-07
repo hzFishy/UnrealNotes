@@ -11,4 +11,6 @@
 - [Sparse Class Data](https://dev.epicgames.com/documentation/unreal-engine/sparse-class-data-in-unreal-engine)
 
 # Memory
+- [Profiling Game Memory and Performance](https://dev.epicgames.com/community/learning/tutorials/opWW/unreal-engine-profiling-game-memory-and-performance)
 - [UE5 How to Use Memory Insights and Display Asset Usage](https://zenn.dev/kta552/articles/ue-memory-insights-how-to-use?locale=en)
+- [Memory Insights (Docs)](https://dev.epicgames.com/documentation/unreal-engine/memory-insights-in-unreal-engine)
