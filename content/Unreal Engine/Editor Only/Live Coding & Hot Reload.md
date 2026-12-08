@@ -1,8 +1,8 @@
 
-Very good post about [Stop Live Coding: The broken promise of a Unity-like workflow in Unreal](https://dev.northstarhana.com/Unreal-Engine/Stop-Live-Coding).
+Very good post about [Live Coding is Dangerous by Default](https://blog.nstar.dev/unreal-engine/live-coding).
 
-To **completely remove Reinstancing & hot reload (not live coding)**
-> https://dev.northstarhana.com/Unreal-Engine/Defeating-Hot-Reload-and-Reinstancing
+To **completely remove Reinstancing & hot reload (not live coding)** <br>
+[How to permanently remove Hot Reload and Reinstancing from an Unreal source build](https://blog.nstar.dev/unreal-engine/remove-hot-reload-and-reinstancing)
 
 ## TLDR; What Can I do with LC?
 *[imgur link](https://imgur.com/a/what-can-i-do-with-live-coding-UEoRFWs)* <br>
