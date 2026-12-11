@@ -1,5 +1,18 @@
+# Resources
+- [Reducing the size of Unreal Engine 5 source project](https://zompidev.blogspot.com/2026/05/reducing-size-of-unreal-engine-5-source.html)
 
-# Engine
+
+# Clone
+
+## Shallow clone
+Use the following git cmd: `git clone --branch XX --single-branch --depth 1 RepoURL TargetRelativeDir`. 
+For example `git clone --branch 5.5 --single-branch --depth 1 https://github.com/EpicGames/UnrealEngine.git 5.5`.
+
+
+# Build
+See [Github repo readme section](https://github.com/EpicGames/UnrealEngine/?tab=readme-ov-file#getting-up-and-running) for full details
+
+## Engine
 
 ```cmd
 # Inside Engine/Build/BatchFiles
@@ -13,9 +26,9 @@ Single command version
 Build.bat -Target="UnrealEditor Win64 Development" -Target="ShaderCompileWorker Win64 Development -Quiet" -WaitMutex -architecture=x64
 ```
 
-# Other
+## Other
 
-## Unreal Insights
+### Unreal Insights
 ```cmd
 # Inside Engine/Build/BatchFiles/
 RunUAT.bat BuildTarget -Target=UnrealInsights -Platform=Win64 -nocompile -nocompileuat
